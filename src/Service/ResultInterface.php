@@ -2,7 +2,7 @@
 
 namespace Sourcerer\Contract\Service;
 
-use STDW\Immutable\Contract\ImmutableInterface;
+use STDW\Contract\Structure\ImmutableInterface;
 
 
 /**

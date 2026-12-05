@@ -1,5 +1,8 @@
-![PHP](https://img.shields.io/badge/PHP-%20^8.2-777BB4)
+[English](README.md) | [Português](README.pt.md)
+
+![PHP](https://img.shields.io/badge/PHP-%20^8.3-777BB4)
 ![PHPStan-Level](https://img.shields.io/badge/PHPStan-Level%209-224488)
+![Pest-php](https://img.shields.io/badge/Tests-Passed-019733)
 ![License](https://img.shields.io/badge/License-MIT-777)
 
 # Base Contract
@@ -13,6 +16,7 @@ views or transport implementation.
 - `ModuleProviderInterface` and `ModuleProviderAbstract` for application modules;
 - `ControllerInterface` and `ControllerAbstract`, including the standard
   `OPTIONS`/`Allow` behaviour;
+- `HttpMethodInterface` and `HttpMethod` for explicit controller verbs;
 - `RoutingMiddlewareCollectionInterface` for module and controller middleware maps;
 - `HttpException`, an exception that already carries an HTTP status and headers;
 - `ErrorRendererInterface` for application-specific error response rendering;
@@ -34,7 +38,7 @@ composer require stougeiro/base-contract
 
 ### Requirements
 
-- PHP 8.2 or newer.
+- PHP 8.3 or newer.
 
 ---
 
@@ -62,12 +66,14 @@ final class BlogModule extends ModuleProviderAbstract
 
 ```php
 use Sourcerer\Contract\Http\ControllerAbstract;
+use Sourcerer\Contract\Http\HttpMethod;
+use Sourcerer\Contract\Http\HttpMethodInterface;
 use STDW\Contract\Http\ResponseInterface;
 
 final class HealthController extends ControllerAbstract
 {
-    /** @var list<string> */
-    protected array $allowed = ['get'];
+    /** @var list<HttpMethodInterface> */
+    protected array $allowed = [HttpMethod::Get];
 
     public function get(): ResponseInterface
     {
@@ -78,6 +84,45 @@ final class HealthController extends ControllerAbstract
 
 `OPTIONS` is always answered by `ControllerAbstract`, with `204 No Content` and
 the `Allow` header. A verb outside `$allowed` raises a `405` `HttpException`.
+Handlers must be public methods named after the verb token.
+
+### Custom verbs
+
+`HttpMethod` contains the standard verbs. Applications and modules can add
+their own verbs with a string-backed enum implementing `HttpMethodInterface`:
+
+```php
+use Sourcerer\Contract\Http\HttpMethodInterface;
+
+enum AppHttpMethod: string implements HttpMethodInterface
+{
+    case Purge = 'purge';
+
+    public function method(): string
+    {
+        return $this->value;
+    }
+}
+```
+
+```php
+final class CacheController extends ControllerAbstract
+{
+    /** @var list<HttpMethodInterface> */
+    protected array $allowed = [
+        HttpMethod::Get,
+        AppHttpMethod::Purge,
+    ];
+
+    public function purge(): ResponseInterface
+    {
+        return $this->response->withStatus(204);
+    }
+}
+```
+
+Controllers are request-scoped: do not share a controller instance between
+requests. `HttpException` currently accepts one value per header.
 
 ---
 

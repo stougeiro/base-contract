@@ -36,11 +36,11 @@
         }
     },
     "require": {
-        "php": ">=8.2",
-        "stougeiro/immutable": "^2.0",
-        "stougeiro/http-contract": "^4.1",
-        "stougeiro/router-contract": "^2.1",
-        "stougeiro/container-contract": "^4.0"
+        "php": "^8.3",
+        "stougeiro/structure-contract": "^0.1",
+        "stougeiro/http-contract": "^0.1",
+        "stougeiro/router-contract": "^0.1",
+        "stougeiro/container-contract": "^0.1"
     },
     "autoload-dev": {
         "psr-4": {
@@ -50,12 +50,13 @@
     "require-dev": {
         "phpstan/phpstan": "^2.2",
         "pestphp/pest": "^3.8",
-        "stougeiro/container": "^4.0",
-        "stougeiro/http": "^2.2"
+        "stougeiro/container": "^0.1",
+        "stougeiro/http": "^0.1"
     },
     "scripts": {
-        "stan": "vendor/bin/phpstan",
-        "test": "vendor/bin/pest"
+        "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon",
+        "test": "vendor/bin/pest --testsuite='Test Suite'",
+        "test:coverage": "vendor/bin/pest --testsuite='Test Suite' --coverage --min=80"
     },
     "config": {
         "allow-plugins": {
