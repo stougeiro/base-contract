@@ -85,8 +85,22 @@ final class HealthController extends ControllerAbstract
 
 `OPTIONS` é sempre respondido por `ControllerAbstract`, com `204 No Content` e o
 header `Allow`. Um verbo fora de `$allowed` gera `405` por meio de
-`HttpException`. Os handlers devem ser métodos públicos com o nome do token do
-verbo.
+`HttpException`.
+
+### Contrato de controller
+
+- controllers têm escopo de requisição: uma instância por request, nunca
+  compartilhada;
+- `$allowed` contém apenas valores `HttpMethodInterface`;
+- `OPTIONS` é automático e não deve ser listado;
+- cada token de método aparece uma única vez;
+- handlers são públicos, não estáticos, sem parâmetros obrigatórios e retornam
+  `ResponseInterface`;
+- o nome do handler é o token do verbo;
+- `HttpException` aceita um valor por header.
+
+O contrato confia no implementador: erros de configuração aparecem como erros
+PHP normais; não há reflection nem validação em runtime.
 
 ### Verbos customizados
 
@@ -123,9 +137,6 @@ final class CacheController extends ControllerAbstract
     }
 }
 ```
-
-Controllers têm escopo de requisição: não compartilhe a mesma instância entre
-requisições. `HttpException` atualmente aceita um valor por header.
 
 ---
 

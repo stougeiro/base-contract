@@ -2,14 +2,8 @@
 
 use Sourcerer\Contract\Error\HttpException;
 use STDW\Http\Response;
-use Tests\Fixtures\DuplicateAllowedController;
 use Tests\Fixtures\FakeRequest;
-use Tests\Fixtures\InvalidAllowedController;
-use Tests\Fixtures\InvalidTokenController;
-use Tests\Fixtures\MissingHandlerController;
 use Tests\Fixtures\OkController;
-use Tests\Fixtures\OptionsAllowedController;
-use Tests\Fixtures\PrivateHandlerController;
 use Tests\Fixtures\PurgeController;
 
 test('controller answers options with 204 and allow header', function () {
@@ -104,55 +98,18 @@ test('custom methods produce a consistent 405 response', function () {
         ->and($error->headers())->toBe(['Allow' => 'GET, PURGE, OPTIONS']);
 });
 
-test('controller rejects duplicate methods', function () {
-    expect(fn () => (new DuplicateAllowedController())->process(
-        new FakeRequest('GET', 'http://localhost/'),
+test('controller exposes the accumulated options response', function () {
+    $controller = new OkController();
+
+    $controller->process(
+        new FakeRequest('GET', 'http://localhost/users/42'),
         new Response(),
         fn ($req, $res) => $res,
-    ))->toThrow(LogicException::class);
-});
+    );
 
-test('controller rejects allowed entries that are not http methods', function () {
-    expect(fn () => (new InvalidAllowedController())->process(
-        new FakeRequest('GET', 'http://localhost/'),
-        new Response(),
-        fn ($req, $res) => $res,
-    ))->toThrow(LogicException::class);
-});
+    $result = $controller->options();
 
-test('controller rejects options in the allowed list', function () {
-    expect(fn () => (new OptionsAllowedController())->process(
-        new FakeRequest('GET', 'http://localhost/'),
-        new Response(),
-        fn ($req, $res) => $res,
-    ))->toThrow(LogicException::class);
-});
-
-test('controller rejects invalid method tokens', function () {
-    expect(fn () => (new InvalidTokenController())->process(
-        new FakeRequest('GET', 'http://localhost/'),
-        new Response(),
-        fn ($req, $res) => $res,
-    ))->toThrow(LogicException::class);
-});
-
-test('controller rejects allowed methods without a handler', function () {
-    expect(fn () => (new MissingHandlerController())->process(
-        new FakeRequest('GET', 'http://localhost/'),
-        new Response(),
-        fn ($req, $res) => $res,
-    ))->toThrow(LogicException::class);
-});
-
-test('controller rejects non public handlers', function () {
-    expect(fn () => (new PrivateHandlerController())->process(
-        new FakeRequest('GET', 'http://localhost/'),
-        new Response(),
-        fn ($req, $res) => $res,
-    ))->toThrow(LogicException::class);
-});
-
-test('options cannot be called before process', function () {
-    expect(fn () => (new OkController())->options())
-        ->toThrow(LogicException::class);
+    expect($result->getStatus())->toBe(204)
+        ->and($result->getHeader('Allow'))->toBe('GET, OPTIONS')
+        ->and($result->getBody())->toBeNull();
 });

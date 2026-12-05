@@ -4,7 +4,8 @@ namespace Sourcerer\Contract\Http;
 
 
 /**
- * A controller verb. The method token is normalized by ControllerAbstract.
+ * A controller verb. method() returns the HTTP token; comparisons are
+ * case-insensitive and the Allow header is emitted uppercase.
  */
 interface HttpMethodInterface
 {

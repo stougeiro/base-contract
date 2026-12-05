@@ -9,7 +9,8 @@ use STDW\Contract\Http\ResponseInterface;
 /**
  * A controller declares the HTTP verbs it answers in $allowed ('get', 'post',
  * 'purge', ...) — the framework always answers 'options'. Nothing is
- * discovered, so helpers keep any name and visibility.
+ * discovered, so helpers keep any name and visibility. Implementations are
+ * request-scoped: one instance per request, never shared.
  */
 interface ControllerInterface extends MiddlewareInterface
 {

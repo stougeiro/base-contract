@@ -84,7 +84,20 @@ final class HealthController extends ControllerAbstract
 
 `OPTIONS` is always answered by `ControllerAbstract`, with `204 No Content` and
 the `Allow` header. A verb outside `$allowed` raises a `405` `HttpException`.
-Handlers must be public methods named after the verb token.
+
+### Controller contract
+
+- controllers are request-scoped: one instance per request, never shared;
+- `$allowed` contains only `HttpMethodInterface` values;
+- `OPTIONS` is automatic and must not be listed;
+- every method token appears once;
+- handlers are public, non-static, take no required parameters and return
+  `ResponseInterface`;
+- the handler name is the verb token;
+- `HttpException` accepts one value per header.
+
+The contract trusts the implementer: configuration mistakes surface as normal
+PHP errors; there is no reflection or runtime validation.
 
 ### Custom verbs
 
@@ -120,9 +133,6 @@ final class CacheController extends ControllerAbstract
     }
 }
 ```
-
-Controllers are request-scoped: do not share a controller instance between
-requests. `HttpException` currently accepts one value per header.
 
 ---
 
